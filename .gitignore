@@ -1,0 +1,10 @@
+/target/
+/.idea/
+*.iml
+.vscode/
+*.log
+.env
+/private/
+*.html.local
+.DS_Store
+node_modules/

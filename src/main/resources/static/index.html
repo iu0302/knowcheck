@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KnowCheck · 知识库体检</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="frame row">
+  <div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#087e71"/><path d="M11 11v18M28 10 17 21l10 9" stroke="white" stroke-width="3.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="21" r="3" fill="#a8ffd2"/></svg>KnowCheck</div>
+  <span class="status" id="status">本地模式</span>
+</div></header>
+<main class="frame">
+<div id="start" hidden>
+  <div class="intro">
+    <span class="eyebrow">KNOWLEDGE BASE AUDIT</span>
+    <h1>知识库文档体检</h1>
+    <p>入库前，找出重复内容、读取异常和可能影响检索的文本块。</p>
+  </div>
+  <div class="panel upload">
+    <div id="drop">
+      <svg width="124" height="92" viewBox="0 0 124 92" fill="none" aria-hidden="true">
+        <ellipse cx="61" cy="79" rx="53" ry="7" fill="#dbeeea"/>
+        <g stroke-width="1.7"><rect x="9" y="28" width="42" height="53" rx="6" transform="rotate(-15 9 28)" fill="#b9e9dc" stroke="#70bcac"/>
+        <rect x="75" y="13" width="39" height="59" rx="5" transform="rotate(13 75 13)" fill="#ffedc5" stroke="#d9b36e"/>
+        <path d="M36 73V12Q36 5 43 5H73L89 21V73Q89 79 82 79H43Q36 79 36 73Z" fill="white" stroke="#23877c"/>
+        <path d="M73 5V21H89" stroke="#23877c"/><path d="M48 30h26M48 40h20M48 50h15" stroke="#94c8be" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="87" cy="62" r="18" fill="#087e71"/><path d="m79 62 6 6 11-13" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <h2 id="prompt">拖入文档，或从电脑选择</h2>
+      <p>PDF、DOC、DOCX、Markdown、TXT</p>
+      <input type="file" id="files" accept=".pdf,.doc,.docx,.txt,.md,.markdown" multiple hidden>
+      <button id="choose" class="primary">＋ 选择文档</button>
+      <p class="small">最多 24 份 · 单份 ≤ 8 MB · 请求总量 ≤ 32 MB</p>
+    </div>
+    <div id="queue" hidden><div class="row"><h3 id="selected"></h3><button class="link" id="clear">清空</button></div><div id="names"></div></div>
+    <div class="row actions"><button class="link" id="example">查看示例报告 ↗</button><button id="scan" class="primary" disabled>开始体检 →</button></div>
+  </div>
+  <p class="note">仅交由当前 KnowCheck 服务处理，不调用外部模型。请只上传可信文档。</p>
+</div>
+<div id="review" hidden>
+  <div class="row heading"><div><div class="title"><h1>知识库体检报告</h1><span id="sample" class="badge">示例</span></div><p id="meta"></p></div>
+  <div class="buttons"><button id="reset">新建体检</button><button id="save" class="primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 HTML</button></div></div>
+  <section class="panel stats">
+    <div class="summary"><div id="donut"><div><strong id="affected"></strong><small>涉及文档</small></div></div>
+    <div><h2 id="total"></h2><p id="levels"></p></div></div>
+    <div id="categories"></div>
+  </section>
+  <section class="panel list">
+    <div class="row controls"><div class="tabs"><button id="issues">问题清单</button><button id="docs">全部文档</button></div><input type="search" id="search" placeholder="搜索文件名或问题" aria-label="搜索文件名或问题"></div>
+    <div class="row filters"><div id="options"></div><span id="count" aria-live="polite"></span></div>
+    <div id="rows"></div>
+  </section>
+  <p class="note">相似度基于字符重叠。文本块按自然段、Word 正文块或 PDF 页划分，请结合原文复核。</p>
+</div>
+<div id="message" role="alert" hidden></div>
+<noscript>请启用 JavaScript 查看报告。</noscript>
+</main>
+<footer>KnowCheck　/　v0.1.0</footer>
+<script id="snapshot" type="application/json">null</script>
+<script src="app.js"></script>
+</body>
+</html>
