@@ -65,10 +65,16 @@ final class LocalModels implements KnowledgeModels {
             for (int i=0; i<passages.size(); i++)
                 sources.append("资料 [").append(i+1).append("] ").append(passages.get(i)).append('\n');
             String context = sources.append("用户问题：").append(question).toString();
+            var ids = java.util.stream.IntStream.rangeClosed(0,passages.size()).boxed().toList();
+            var fields = new LinkedHashMap<String,Object>();
+            fields.put("answer",Map.of("type","string"));
+            fields.put("source",Map.of("type","integer","enum",ids));
+            var schema = Map.of("type","object","properties",fields,
+                    "required",List.of("answer","source"));
             var request = new ChatRequest.Builder(chat)
                     .messages(List.of(Message.builder(Message.Role.SYSTEM).content(instruction.strip()).build(),
                             Message.builder(Message.Role.USER).content(context).build()))
-                    .stream(false).format("json").keepAlive("5m")
+                    .stream(false).format(schema).keepAlive("5m")
                     .options(Map.of("temperature",0,"num_ctx",4096,"num_predict",320)).build();
             var result = json.readTree(api.chat(request).message().content());
             var id = result.path("source");
