@@ -223,6 +223,7 @@ if (snapshot) {
   $('save').hidden = true;
   show(snapshot);
 } else {
+  $('library').hidden = false;
   $('start').hidden = false;
   $('choose').onclick = ()=>$('files').click();
   $('files').onchange = e=>{enqueue(e.target.files); e.target.value=''};

@@ -24,7 +24,7 @@ jobs:
       - name: Check the packaged app, exported report and mobile layout
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.66.0
-          java -Xmx512m -jar target/knowcheck-0.1.0.jar > target/server.log 2>&1 &
+          java -Xmx512m -jar target/knowcheck-*.jar --knowcheck.directory=target/ci-library > target/server.log 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:8787/api/example -o /dev/null
@@ -74,5 +74,5 @@ jobs:
           sha256sum "$jar" KnowCheck-demo.html > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "KnowCheck $GITHUB_REF_NAME" \
-            --notes "本地知识库体检工具，支持 PDF、Word、Markdown 和 TXT。需要 Java 21。运行 java -jar $jar 后访问 http://127.0.0.1:8787 。[在线查看示例报告](https://iu0302.github.io/knowcheck/)" \
+            --notes "支持本地文档体检和 AI 知识库。使用 Java 21 运行 java -jar $jar 后访问 http://127.0.0.1:8787 。体检可独立运行，向量检索和问答需要 Ollama。[安装与模型配置](https://github.com/iu0302/knowcheck#本地运行)" \
             "$jar" KnowCheck-demo.html SHA256SUMS

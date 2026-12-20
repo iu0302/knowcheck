@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+.nav{margin-left:auto;color:#08796b;text-decoration:none;font-weight:600;font-size:14px}
+.nav:hover{text-decoration:underline}
+@media(max-width:520px){header .nav:not([hidden])~.status{display:none}}
 :root{--ink:#172e37;--teal:#08796b;--muted:#607781;--line:#e0e8e9;--pale:#e6f5f0}
 body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}

@@ -1,8 +1,10 @@
-# KnowCheck · 知识库体检
+# KnowCheck · 本地 AI 知识库与文档体检
 
 [在线示例报告](https://iu0302.github.io/knowcheck/) · [下载 JAR](https://github.com/iu0302/knowcheck/releases/latest) · [自动化测试](https://github.com/iu0302/knowcheck/actions/workflows/ci.yml) · [English](README.en.md)
 
-把 PDF、Word、Markdown 和 TXT 文档放进 RAG 知识库前，先检查哪些文件重复、哪些没有提取到有效正文、哪些段落可能被截断。KnowCheck 在本地运行，无需数据库、模型密钥或订阅。
+先检查 PDF、Word、Markdown 和 TXT 的文档质量，再选择要入库的文件。用自然语言搜索本机文档，查看 AI 回答、来源文件和原文位置。文档体检可以独立运行，知识库使用 Spring AI、Ollama 和 Apache Lucene，无需外部数据库。
+
+![本地模型对示例退货政策的实际回答及引用片段](docs/knowledge.png)
 
 **试一试**　打开[示例报告](https://iu0302.github.io/knowcheck/)，点击「高度相似」。两份虚构的退货政策有 93.1% 的字面相似度，但期限从 7 天改成了 15 天。报告会标亮摘录中的差异，保留哪个版本由你决定。在线示例仅展示内置样本。
 
@@ -13,10 +15,38 @@
 安装 Java 21，从 [Releases](https://github.com/iu0302/knowcheck/releases/latest) 下载 JAR，在下载目录执行以下命令。
 
 ```bash
-java -Xmx512m -jar knowcheck-0.1.0.jar
+java -Xmx512m -jar knowcheck-0.2.0.jar
 ```
 
 访问 [127.0.0.1:8787](http://127.0.0.1:8787/)，拖入文件，点击「开始体检」。可按问题类型、文件名筛选，展开记录查看位置、原文和建议。导出的单文件 HTML 可断网查看，保留所有检测结果和筛选功能。新建体检或关闭网页前请保存需要的报告。按 Ctrl+C 关闭服务。
+
+### 使用 AI 知识库
+
+在同一台电脑启动 [Ollama](https://ollama.com/download)，准备[向量模型](https://ollama.com/library/qwen3-embedding:0.6b)和[问答模型](https://ollama.com/library/qwen2.5:1.5b)。首次拉取需要联网。模型单独下载，请遵守各自许可。
+
+```bash
+ollama pull qwen3-embedding:0.6b
+ollama pull qwen2.5:1.5b
+```
+
+1. 打开 [AI 知识库](http://127.0.0.1:8787/knowledge.html)，点击「刷新状态」。
+2. 点击「加入示例文档」体验三份虚构的售后说明，或点击「添加文档」选择自己的资料。文件会逐份提交，单份失败时该文件不会部分入库。
+3. 提问「签收后最晚几天能申请退货？」。对照引用的文件名、行号和原文核实回答。取消「生成 AI 回答」可单独测试向量检索，仅需向量模型。
+4. 点击「移除」将对应文档从检索中移除。原始文件保留。重启后仍可检索未移除的文档。
+
+**数据边界**　体检不会自动入库。选择添加的文档会在本机保存文件名、正文片段、向量和内容摘要，默认目录为 `~/.knowcheck/library`。索引未加密。移除是逻辑删除，旧索引段可能暂时保留。应用默认仅连接 `127.0.0.1:11434`，请使用本机可信的 Ollama 服务及本地模型。配置云模型或转发代理可能把内容发到外部。在线示例仅展示体检功能。
+
+**检索与问答**　以页或段落为边界，长块按句末优先切分，每个片段最多 420 个 Unicode 码点，重叠 60 个。Spring AI 调用 Ollama 生成向量，每批最多 8 条。Lucene 使用归一化向量做近邻检索，最多返回 5 个片段。余弦相似度默认门槛为 0.48，未达到时跳过生成。达标的前 3 条以内交给问答模型。答案只接受有效的引用编号，缺少模型或引用时仍可核对检索结果。引用编号有效无法保证内容正确，模型也可能遗漏条件，请以原文为准。
+
+**运行限制**　单用户本地库最多 200 份文档、每份最多 256 个片段，单次处理一个请求。显式入库每个请求上传一份不超过 8 MB 的文档。仅支持 1–1024 维向量。模型摘要变化会阻止混用新旧向量，请恢复原模型或指定新目录重建。可通过以下启动参数覆盖默认值。
+
+| 参数 | 默认值 |
+|---|---|
+| `--knowcheck.directory` | 用户主目录下的 `.knowcheck/library` |
+| `--knowcheck.ollama-port` | `11434` |
+| `--knowcheck.embedding` | `qwen3-embedding:0.6b` |
+| `--knowcheck.chat` | `qwen2.5:1.5b` |
+| `--knowcheck.minimum-similarity` | `0.48`，按自己的标注集调整 |
 
 ## 报告怎么看
 
@@ -36,7 +66,7 @@ TXT、Markdown 以空行分段，支持 UTF-8、带 BOM 的 UTF-16 和 GB18030 �
 
 - 默认仅监听本机回环地址，无登录和多租户隔离。请在可信环境中处理可信文件，不要直接暴露给公网。
 - 每批 1–24 份，单份 ≤ 8 MB，整个请求 ≤ 32 MB，一次运行一个上传任务。单份提取正文最多 250,000 个 UTF-16 单元、5,000 个非空块，PDF 最多 150 页，DOCX 展开后最多 32 MB、1,000 个条目。解析失败单独列出。
-- 上传由本机 Spring Boot 服务处理，框架可能使用临时文件。应用不建文档库，不改写源文件，不向外部 AI 服务发送正文。导出报告包含文件名和原文摘录，分享前请审阅。
+- 体检上传由本机 Spring Boot 服务处理，框架可能使用临时文件。体检不写入知识库，不改写源文件，不调用模型。导出报告包含文件名和原文摘录，分享前请审阅。
 - 小批量比较采用排序后的字符三元组和双指针交集。每份正文生成一次特征，先按长度排除不可能达到阈值的文档对。最坏情况下仍需两两比较。
 
 ## 开发与接口
@@ -45,7 +75,7 @@ TXT、Markdown 以空行分段，支持 UTF-8、带 BOM 的 UTF-16 和 GB18030 �
 
 ```bash
 mvn clean verify
-java -jar target/knowcheck-0.1.0.jar
+java -jar target/knowcheck-0.2.0.jar
 ```
 
 在另一终端请求接口，批量上传时重复使用 `files` 字段。
@@ -58,5 +88,23 @@ curl -H "X-KnowCheck: 1" -F "files=@a.md" -F "files=@b.txt" http://127.0.0.1:878
 响应中的 `files` 列出编号、文件名、字符数和块数，`issues` 提供分类、优先级、关联文件编号、说明、建议与证据。建议用合成文档复现问题，避免在公开 Issue 中上传内部资料。
 
 [CI](.github/workflows/ci.yml) 构建 JAR 并通过浏览器实测上传、筛选、离线导出和手机布局。主分支通过后只发布内置样本生成的报告。可在启动本地服务并安装 Chrome 后运行 `npm install --no-save --ignore-scripts playwright-core@1.66.0` 和 `node scripts/smoke.cjs` 复现浏览器测试。
+
+### 知识库接口与实测
+
+以下命令使用本地知识库。查询时 `generate` 默认为 false，设为 true 启用问答。删除时将 `DOCUMENT_ID` 替换为实际文档编号。
+
+```bash
+curl -H "X-KnowCheck: 1" http://127.0.0.1:8787/api/library
+curl -H "X-KnowCheck: 1" -F "file=@a.md" http://127.0.0.1:8787/api/library/documents
+curl -H "X-KnowCheck: 1" -H "Content-Type: application/json" -d '{"question":"多久可以退货？","generate":true}' http://127.0.0.1:8787/api/library/query
+curl -X DELETE -H "X-KnowCheck: 1" http://127.0.0.1:8787/api/library/documents/DOCUMENT_ID
+```
+
+CI 使用测试向量检查索引、撤销、引用和错误处理。另有[真实模型浏览器测试](scripts/live-knowledge.cjs)，需要两个默认模型和 Chrome。用独立空目录启动测试服务，再在另一终端运行脚本。脚本添加并移除三份测试文档，检查实际生成、仅检索、无关问题和手机布局。不要连接日常使用的库。
+
+```bash
+java -jar target/knowcheck-0.2.0.jar --server.port=8789 --knowcheck.directory=target/live-test-library
+node scripts/live-knowledge.cjs
+```
 
 [MIT License](LICENSE)

@@ -4,7 +4,15 @@
 
 Check a small batch of documents before indexing them for retrieval. KnowCheck flags duplicate text, lexical overlap, unreadable files and suspicious block boundaries. The UI is in Chinese. The sample contains eight fictional documents. Select 高度相似 to see two refund windows highlighted side by side.
 
-Download the JAR, run `java -Xmx512m -jar knowcheck-0.1.0.jar` with Java 21 and open [localhost](http://127.0.0.1:8787/). Select files and click 开始体检. Export a standalone interactive HTML file with 导出 HTML. Review the filenames and excerpts before sharing.
+Download the JAR, run `java -Xmx512m -jar knowcheck-0.2.0.jar` with Java 21 and open [localhost](http://127.0.0.1:8787/). Select files and click 开始体检. Export a standalone interactive HTML file with 导出 HTML. Review the filenames and excerpts before sharing.
+
+## Local RAG
+
+Start Ollama on the same computer. Run `ollama pull qwen3-embedding:0.6b` and `ollama pull qwen2.5:1.5b`. Open the [library](http://127.0.0.1:8787/knowledge.html). Click 加入示例文档 to index sample files or 添加文档 to add your own. Clear 生成 AI 回答 to search without generation.
+
+Spring AI sends passages to the local Ollama endpoint. Lucene stores names, plaintext passages and vectors under `~/.knowcheck/library` only when you explicitly add files. Use trusted local models. The index is unencrypted. Removing a document excludes it from search but does not securely erase old segments. Each library supports up to 200 documents, 256 passages per file and 1024 dimensions. A change to the embedding model digest requires a fresh index. Up to three retrieved passages are passed to the chat model. Compare the generated answer with the original excerpt before relying on it.
+
+![Example answer and citation](docs/knowledge.png)
 
 Upload 1–24 trusted documents per batch, up to 8 MB per file and 32 MB per request. PDFBox reads PDF text layers by page. Apache POI reads DOC paragraphs and DOCX paragraphs and tables. Markdown and plain text use blank lines as separators. Scanned pages require external OCR. The server binds to loopback and provides no authentication. Keep it local. Multipart processing may use temporary storage.
 

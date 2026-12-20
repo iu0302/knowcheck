@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>KnowCheck · AI 知识库</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="knowledge.css">
+</head>
+<body>
+<header><div class="frame row">
+  <div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#087e71"/><path d="M11 11v18M28 10 17 21l10 9" stroke="white" stroke-width="3.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="21" r="3" fill="#a8ffd2"/></svg>KnowCheck</div>
+  <a class="nav" href="/">← 文档体检</a>
+  <span class="status">本地模式</span>
+</div></header>
+<main class="frame">
+<div class="row heading">
+  <div><h1>AI 知识库</h1><p>根据本机文档回答问题，逐条核对出处。</p></div>
+  <div class="buttons"><span id="state">正在连接…</span><button id="refresh">刷新状态</button></div>
+</div>
+<details class="panel" id="setup">
+  <summary>本地模型设置</summary>
+  <div class="inside"><p>在本机运行 Ollama，再在终端执行以下命令。下载完成后点击「刷新状态」。</p>
+  <pre id="commands"></pre>
+  <p id="compat"></p></div>
+</details>
+<div class="workspace">
+  <aside class="panel">
+    <div class="row"><h2>文档库</h2><span class="badge" id="total">0 份</span></div>
+    <p class="small" id="parts"></p>
+    <button id="add" class="primary">＋ 添加文档</button>
+    <input type="file" id="upload" accept=".pdf,.doc,.docx,.txt,.md,.markdown" multiple hidden>
+    <p class="small">PDF、Word、Markdown、TXT · 单份 ≤ 8 MB</p>
+    <div id="documents"></div>
+    <div id="empty" hidden>
+      <b>还没有文档</b>
+      <p>可先加入三份虚构的售后说明，体验从入库到问答的过程。</p>
+      <button id="seed">加入示例文档</button>
+    </div>
+    <div class="notice">选择添加后，正文片段、向量和文件名会保存在本机。仅做体检的文件不会入库。</div>
+  </aside>
+  <div class="conversation">
+    <form class="panel" id="query">
+      <div class="row"><h2>向知识库提问</h2>
+        <label><input type="checkbox" id="generate" checked> 生成 AI 回答</label>
+      </div>
+      <textarea id="question" maxlength="500" required placeholder="例如，收到货后多久还能申请退货？" aria-label="问题"></textarea>
+      <div class="row"><small>Ctrl + Enter 发送</small><button class="primary" id="ask" disabled>提问 →</button></div>
+    </form>
+    <p class="progress" id="progress" role="status" hidden></p>
+    <div id="result"></div>
+    <div id="guide" class="panel">
+      <h3>试试这些问题</h3>
+      <button>签收后最晚几天能申请退货？</button>
+      <button>退款会打到哪里？</button>
+      <button>电子发票从哪里申请？</button>
+    </div>
+  </div>
+</div>
+</main>
+<footer>KnowCheck　/　v0.2.0</footer>
+<script src="knowledge.js"></script>
+</body>
+</html>

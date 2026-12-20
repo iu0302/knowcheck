@@ -48,6 +48,13 @@ const path = require('node:path');
  await page.setViewportSize({width:360,height:780});
  await fit();
  await page.screenshot({path:'target/kc-mobile.png',fullPage:true});
+ await page.context().setOffline(false);
+ await page.goto('http://127.0.0.1:8787/knowledge.html');
+ await page.waitForFunction(()=>document.querySelector('#state').textContent!=='正在连接…');
+ await fit();
+ assert.equal(await page.isDisabled('#ask'),true);
+ assert.equal(await page.locator('#empty').isVisible(),true);
+ assert.match(await page.textContent('#commands'),/ollama pull/);
  assert.deepEqual(errors,[]);
  console.log('UI PASS');
  }finally{await browser.close()}
