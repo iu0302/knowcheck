@@ -55,6 +55,12 @@ const path = require('node:path');
  assert.equal(await page.isDisabled('#ask'),true);
  assert.equal(await page.locator('#empty').isVisible(),true);
  assert.match(await page.textContent('#commands'),/ollama pull/);
+ await page.click('#reviewMode');
+ assert.equal(await page.isVisible('#demoBox'),true);
+ assert.equal(await page.isVisible('#query'),false);
+ await fit();
+ await page.click('#qaMode');
+ assert.equal(await page.isVisible('#query'),true);
  assert.deepEqual(errors,[]);
  console.log('UI PASS');
  }finally{await browser.close()}

@@ -15,7 +15,7 @@
 安装 Java 21，从 [Releases](https://github.com/iu0302/knowcheck/releases/latest) 下载 JAR，在下载目录执行以下命令。
 
 ```bash
-java -Xmx512m -jar knowcheck-0.2.0.jar
+java -Xmx512m -jar knowcheck-0.3.0.jar
 ```
 
 访问 [127.0.0.1:8787](http://127.0.0.1:8787/)，拖入文件，点击「开始体检」。可按问题类型、文件名筛选，展开记录查看位置、原文和建议。导出的单文件 HTML 可断网查看，保留所有检测结果和筛选功能。新建体检或关闭网页前请保存需要的报告。按 Ctrl+C 关闭服务。
@@ -48,6 +48,21 @@ ollama pull qwen2.5:1.5b
 | `--knowcheck.chat` | `qwen2.5:1.5b` |
 | `--knowcheck.minimum-similarity` | `0.48`，按自己的标注集调整 |
 
+### 跨文档内容对照
+
+例如，售后规定和帮助中心都写着普通会员可以退货，但一个写 **7 天**，另一个写 **15 天**。两段语义非常接近，简单去重可能丢掉最需要核对的信息。
+
+1. 打开[内容对照](http://127.0.0.1:8787/knowledge.html#review)。空库可点「加入对照示例」，把四份虚构的退货说明存入本地库。它们也会参与问答，体验后可逐份移除。
+2. 选「对照示例 · 售后规定.txt」并点击「开始对照」。对照帮助中心时，注意两个期限。对照会员权益时，先看两份规定面向的人群是否相同。
+3. 在客服手册的候选卡片上点击「AI 复核」，查看本地模型给出的判断、理由和编辑建议。确认是否适合合并前请核对上下文。此操作不修改文件和索引。
+4. 点击「导出 JSON」保存本次显示的片段对和已完成的复核。文件包含文档名、原文与模型输出，请勿直接公开。刷新页面后复核结果不保留。
+
+![四份示例文档的真实对照结果](docs/review.png)
+
+**如何选出候选**　复用已提交的 Lucene 向量，无需再次生成向量。对选中文档的每个片段，从其他文档中查找最多 4 个近邻，保留余弦相似度至少 0.70 的片段对，按相似度展示最多 12 组。0.88 及以上且没有其他差异提示时标为疑似重复。相似度不是正确率，未展示的片段仍可能存在问题。
+
+**如何复核**　合并空白后相同的正文、部分中文适用人群差异及相同表述中的阿拉伯数值变化直接使用规则提示。其余候选可单独调用本地问答模型。数字、单位或否定表达不一致时，不采纳自动合并建议。模型和规则都可能漏检或误报，无法判断哪份文件有效。不要仅凭提示删除内容。
+
 ## 报告怎么看
 
 | 检查 | 判定规则 | 处理建议 |
@@ -75,7 +90,7 @@ TXT、Markdown 以空行分段，支持 UTF-8、带 BOM 的 UTF-16 和 GB18030 �
 
 ```bash
 mvn clean verify
-java -jar target/knowcheck-0.2.0.jar
+java -jar target/knowcheck-0.3.0.jar
 ```
 
 在另一终端请求接口，批量上传时重复使用 `files` 字段。
@@ -103,8 +118,12 @@ curl -X DELETE -H "X-KnowCheck: 1" http://127.0.0.1:8787/api/library/documents/D
 CI 使用测试向量检查索引、撤销、引用和错误处理。另有[真实模型浏览器测试](scripts/live-knowledge.cjs)，需要两个默认模型和 Chrome。用独立空目录启动测试服务，再在另一终端运行脚本。脚本添加并移除三份测试文档，检查实际生成、仅检索、无关问题和手机布局。不要连接日常使用的库。
 
 ```bash
-java -jar target/knowcheck-0.2.0.jar --server.port=8789 --knowcheck.directory=target/live-test-library
+java -jar target/knowcheck-0.3.0.jar --server.port=8789 --knowcheck.directory=target/live-test-library
 node scripts/live-knowledge.cjs
 ```
+
+对照接口同样要求 `X-KnowCheck: 1`。用 `GET /api/library/documents/{id}/review` 取候选，`scanned` 是已检查的源片段数，`found` 是筛选后截断前的候选数。将某组 `left`、`right` 的文件编号和位置作为 JSON 字段 `leftId`、`leftLocation`、`rightId`、`rightLocation` 提交至 `POST /api/library/assess`。服务从当前索引重新读取原文，失效引用返回 409。
+
+在同一套独立测试环境中，执行 `node scripts/live-review.cjs` 验证示例入库、对照、AI 复核、导出和移除。脚本需要空测试库，两项真实模型测试应依次运行。
 
 [MIT License](LICENSE)

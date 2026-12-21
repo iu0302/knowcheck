@@ -17,7 +17,7 @@
 </div></header>
 <main class="frame">
 <div class="row heading">
-  <div><h1>AI 知识库</h1><p>根据本机文档回答问题，逐条核对出处。</p></div>
+  <div><h1>AI 知识库</h1><p>从原文中查找答案，交叉核对不同文档的规定。</p></div>
   <div class="buttons"><span id="state">正在连接…</span><button id="refresh">刷新状态</button></div>
 </div>
 <details class="panel" id="setup">
@@ -42,6 +42,23 @@
     <div class="notice">选择添加后，正文片段、向量和文件名会保存在本机。仅做体检的文件不会入库。</div>
   </aside>
   <div class="conversation">
+    <div class="modes" aria-label="知识库工具">
+      <button id="qaMode" aria-pressed="true">知识问答</button>
+      <button id="reviewMode" aria-pressed="false">内容对照</button>
+    </div>
+    <section class="panel" id="reviewForm" hidden>
+      <h2>跨文档检查</h2>
+      <p class="small">选择一份文档，查找其他文件中可能重复、矛盾或适用范围不同的段落。</p>
+      <div class="row selection">
+        <select id="source" aria-label="待检查文档"></select>
+        <button class="primary" id="compare">开始对照</button>
+      </div>
+      <div id="demoBox" hidden>
+        <p>至少需要两份文档。可加入四份虚构的退货说明，比较期限、措辞和会员等级。</p>
+        <button id="reviewSeed">加入对照示例</button>
+      </div>
+      <p class="small">只读检查 · 使用已有向量 · 不会自动修改或移除原文</p>
+    </section>
     <form class="panel" id="query">
       <div class="row"><h2>向知识库提问</h2>
         <label><input type="checkbox" id="generate" checked> 生成 AI 回答</label>
@@ -50,6 +67,7 @@
       <div class="row"><small>Ctrl + Enter 发送</small><button class="primary" id="ask" disabled>提问 →</button></div>
     </form>
     <p class="progress" id="progress" role="status" hidden></p>
+    <div id="comparisons" hidden></div>
     <div id="result"></div>
     <div id="guide" class="panel">
       <h3>试试这些问题</h3>
@@ -60,7 +78,8 @@
   </div>
 </div>
 </main>
-<footer>KnowCheck　/　v0.2.0</footer>
+<footer>KnowCheck　/　v0.3.0</footer>
 <script src="knowledge.js"></script>
+<script src="review.js"></script>
 </body>
 </html>

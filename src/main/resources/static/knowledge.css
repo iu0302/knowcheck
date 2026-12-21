@@ -26,6 +26,26 @@ input{accent-color:var(--teal)}
 #guide button{margin-top:8px;text-align:left;color:var(--teal);font-weight:500;border:none;background:#f3f9f8}
 #guide button:hover{background:#dbf2ea}
 #state{font-size:14px;color:var(--teal)}
+.modes{display:flex;gap:4px;background:#e4edee;border-radius:12px;padding:4px;margin-bottom:14px}
+.modes button{width:50%;border:0;background:none;color:var(--muted)}
+.modes button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #183a4812}
+.selection,#demoBox{margin:16px 0}
+.selection select{flex:1;min-width:120px;max-width:100%;padding:10px;background:#f8fbfc;border:1px solid var(--line);border-radius:9px;font:inherit;color:inherit}
+#reviewSeed{margin-top:12px}
+#comparisons .panel{margin-top:14px}
+.compareSummary{margin:22px 0 4px}
+.compareSummary button{font-size:13px;padding:7px 12px}
+.pair .copies{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.copies blockquote{background:#f7fafb;border:none;min-width:0}
+.copies span{white-space:pre-wrap}
+.pair .badge.conflict{background:#fff0e9;color:#a43b1f}
+.pair .badge.scope,.pair .badge.difference{background:#fff4de;color:#92520d}
+.pair .badge.related,.pair .badge.uncertain{background:#edf1f6;color:#536479}
+.pair .assessment{border-top:1px solid var(--line);padding-top:14px}
+.pair .reason{margin-top:8px}
+.pair .advice{margin:5px 0}
+.pair mark{background:#ffe4ad}
+@media(max-width:650px){.pair .copies{grid-template-columns:1fr}.selection select{width:100%;flex:auto}}
 .answer{background:#f1fcf8;border-color:#c8e6df}
 .answer h3{color:#08796b}
 .answer blockquote{margin:14px 0;border-left:3px solid var(--teal)}

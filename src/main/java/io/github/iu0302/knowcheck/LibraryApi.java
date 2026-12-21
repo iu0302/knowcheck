@@ -21,6 +21,16 @@ final class LibraryApi {
 
     record Query(String question, boolean generate) {}
 
+    @GetMapping("/documents/{id}/review")
+    SemanticReview.Report review(@PathVariable String id) throws IOException {
+        return library.review(id);
+    }
+
+    @PostMapping("/assess")
+    SemanticReview.Note assess(@RequestBody SemanticReview.Reference pair) throws IOException {
+        return library.assess(pair);
+    }
+
     @GetMapping
     KnowledgeBase.Overview status() throws IOException {
         return library.overview();

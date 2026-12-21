@@ -38,6 +38,11 @@ class KnowledgeBaseTest {
             chats++;
             return new Answer("7 days",citation);
         }
+
+        public Assessment assess(String left, String right) {
+            chats++;
+            return new Assessment("重复", "含义接近", "核实后合并。");
+        }
     }
 
     private KnowledgeBase library() {

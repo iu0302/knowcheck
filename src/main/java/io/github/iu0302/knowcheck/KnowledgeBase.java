@@ -70,6 +70,32 @@ final class KnowledgeBase {
         return run((dir,catalog) -> new Overview(catalog,models.status()));
     }
 
+    SemanticReview.Report review(String id) throws IOException {
+        return run((dir,catalog) -> {
+            if (catalog.documents.size() < 2) throw new Failure(400,"请先加入至少两份文档。");
+            if (catalog.documents.stream().noneMatch(d -> d.id.equals(id)))
+                throw new Failure(404,"找不到待检查的文档。");
+            try (var reader = DirectoryReader.open(dir)) {
+                return SemanticReview.candidates(reader,id);
+            }
+        });
+    }
+
+    SemanticReview.Note assess(SemanticReview.Reference ref) throws IOException {
+        return run((dir,catalog) -> {
+            if (catalog.documents.size() < 2 || Objects.equals(ref.leftId(),ref.rightId()))
+                throw new Failure(400,"请对照两份不同的在库文档。");
+            try (var reader = DirectoryReader.open(dir)) {
+                var a = SemanticReview.resolve(reader,ref.leftId(),ref.leftLocation());
+                var b = SemanticReview.resolve(reader,ref.rightId(),ref.rightLocation());
+                var initial = SemanticReview.screen(a.text(),b.text(),0);
+                if (initial.ruleOnly()) return initial;
+                if (!models.status().chatReady()) throw new Failure(503,"问答模型未就绪，仍可查看向量初筛结果。");
+                return SemanticReview.interpret(a.text(),b.text(),models.assess(a.text(),b.text()));
+            }
+        });
+    }
+
     private KnowledgeModels.Status requireModel(Catalog catalog) {
         var status = models.status();
         if (!status.connected() || status.digest().isBlank())

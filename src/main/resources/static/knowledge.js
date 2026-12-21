@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let busy = false, ready = false, hasDocs = false;
+let busy = false, ready = false, hasDocs = false, comparing = false, chatReady = false;
 const examples = {
   '示例 · 退货与退款.txt':'签收商品后的 7 天内，可在订单详情页申请退货。退货商品必须保留原包装。\n\n退款审核通过后，货款将在 3 个工作日内原路退回到付款账户。',
   '示例 · 电子发票.txt':'需要电子发票时请前往个人中心的开票管理，选择订单并填写发票抬头，提交后系统会将电子发票发送到预留邮箱。',
@@ -23,6 +23,10 @@ function controls() {
   $('add').disabled = $('seed').disabled = busy || !ready;
   $('ask').disabled = busy || !ready || !hasDocs;
   $('ask').textContent = $('generate').checked ? '提问 →' : '检索 →';
+  $('source').disabled = busy || $('source').options.length<2;
+  $('compare').disabled = $('source').disabled;
+  $('reviewSeed').disabled = busy || !ready;
+  document.querySelectorAll('[data-assess]').forEach(btn=>btn.disabled=busy || !chatReady);
 }
 async function api(path='',options={}) {
   const headers = {'X-KnowCheck':'1'};
@@ -43,13 +47,15 @@ async function task(action) {
 }
 function clearResult() {
   $('result').replaceChildren();
-  $('guide').hidden = false;
+  $('guide').hidden = comparing;
+  $('comparisons').replaceChildren();
 }
 async function load() {
   ready=false;
   const {models:m,library:l} = await api();
   const mismatch = Boolean(l.digest && m.digest && m.digest!==l.digest);
   ready=Boolean(m.digest) && !mismatch;
+  chatReady=m.chatReady;
   hasDocs=l.documents.length>0;
   $('state').textContent = !m.connected?'Ollama 未连接':mismatch?'索引模型不一致':!ready?'缺少向量模型':m.chatReady?'模型已就绪':'仅检索可用';
   $('setup').open = !ready || !m.chatReady;
@@ -58,6 +64,12 @@ async function load() {
   $('total').textContent = l.documents.length+' 份';
   $('parts').textContent = l.documents.reduce((sum,d)=>sum+d.parts,0)+' 个片段 · '+m.embedding;
   $('empty').hidden = hasDocs;
+  $('demoBox').hidden = l.documents.length>=2;
+  const selected = $('source').value;
+  $('source').replaceChildren();
+  for (const doc of l.documents) el($('source'),'option',doc.name).value=doc.id;
+  if (l.documents.some(doc=>doc.id===selected)) $('source').value=selected;
+  $('source').parentElement.hidden = l.documents.length<2;
   $('documents').replaceChildren();
   for (const doc of l.documents) {
     const row = el($('documents'),'div',null,'row doc');
@@ -146,4 +158,3 @@ $('question').onkeydown=e=>{if(e.ctrlKey && e.key==='Enter') $('query').requestS
 for (const button of $('guide').querySelectorAll('button')) {
   button.onclick=()=>{$('question').value=button.textContent;$('question').focus()};
 }
-task(load);
